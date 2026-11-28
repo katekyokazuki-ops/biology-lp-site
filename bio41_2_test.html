@@ -1,0 +1,390 @@
+<div id="quiz-root"></div>
+<style>
+  #quiz-root {
+    --navy: #0f1c3f;
+    --navy-deep: #08122b;
+    --accent: #c9a24b;
+    --ink: #1c2333;
+    --paper: #f7f8fb;
+    font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  #quiz-root .qz-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color: #fff;
+    padding: 28px 24px;
+    border-radius: 14px 14px 0 0;
+  }
+  #quiz-root .qz-header h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+  }
+  #quiz-root .qz-header p {
+    margin: 0;
+    font-size: 13px;
+    color: #cdd6ee;
+  }
+  #quiz-root .qz-progress-wrap {
+    background: #e2e5ee;
+    height: 6px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 16px 24px 0;
+  }
+  #quiz-root .qz-progress-bar {
+    background: var(--accent);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  #quiz-root .qz-body {
+    background: #fff;
+    padding: 20px 24px 28px;
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 4px 18px rgba(15,28,63,0.08);
+  }
+  #quiz-root .qz-qcount {
+    font-size: 12px;
+    color: var(--navy);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  #quiz-root .qz-question {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+  }
+  #quiz-root .qz-choice {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--paper);
+    border: 1.5px solid #dde1ec;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: var(--ink);
+  }
+  #quiz-root .qz-choice:hover:not(:disabled) {
+    border-color: var(--navy);
+    background: #eef1f9;
+  }
+  #quiz-root .qz-choice.correct {
+    background: #e8f5ec;
+    border-color: #3fa564;
+    color: #1f6b3b;
+    font-weight: 700;
+  }
+  #quiz-root .qz-choice.wrong {
+    background: #fbeaea;
+    border-color: #d4645f;
+    color: #a83a35;
+    font-weight: 700;
+  }
+  #quiz-root .qz-choice:disabled { cursor: default; }
+  #quiz-root .qz-explain {
+    margin-top: 14px;
+    background: #f1f3fb;
+    border-left: 4px solid var(--navy);
+    padding: 12px 14px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    border-radius: 6px;
+    display: none;
+  }
+  #quiz-root .qz-explain.show { display: block; }
+  #quiz-root .qz-nextbtn {
+    margin-top: 18px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+  }
+  #quiz-root .qz-nextbtn.show { display: inline-block; }
+  #quiz-root .qz-nextbtn:hover { background: var(--navy-deep); }
+  #quiz-root .qz-result {
+    text-align: center;
+    padding: 10px 0;
+  }
+  #quiz-root .qz-result .score {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 10px 0 4px;
+  }
+  #quiz-root .qz-result .score span { font-size: 18px; color: #7a8199; }
+  #quiz-root .qz-result .msg {
+    font-size: 14px;
+    color: var(--ink);
+    margin-bottom: 18px;
+    line-height: 1.7;
+  }
+  #quiz-root .qz-retry {
+    background: var(--accent);
+    color: #3a2d0c;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13.5px;
+  }
+  #quiz-root .qz-review-item {
+    text-align: left;
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  #quiz-root .qz-review-item b { color: var(--navy); }
+  #quiz-root .qz-review-item.ng { border-left: 4px solid #d4645f; }
+  #quiz-root .qz-review-item.ok { border-left: 4px solid #3fa564; }
+</style>
+<script>
+(function(){
+  const questions = [
+    {
+      q: "Q1. リンパ節に『輸入リンパ管は複数、輸出リンパ管は1本』という非対称な構造がある意義として、講義の考え方に最も合うものはどれか？",
+      choices: [
+        "リンパ液を一気に排出して、全身に素早く送り出すため",
+        "リンパ液の量を増やして、組織に水分を補給するため",
+        "入り口が多く出口が1本のため、リンパ節の中で流れが滞り、免疫細胞が異物をじっくりチェックする時間が生まれるため",
+        "リンパ節の重さを減らして、体を動かしやすくするため"
+      ],
+      correct: 2,
+      explain: "たくさんの入り口(輸入リンパ管)から流入し、出口(輸出リンパ管)が1本しかないため、リンパ節の中でリンパ液の流れが滞ります。その滞っている時間に、中の免疫細胞が異物をじっくりチェックできます。『構造が時間を生み、時間が免疫を生む』、いわば検問所で渋滞させているイメージです。リンパ節は全身に約600個あり、リンパ液が必ず通過する『免疫のチェックポイント』です。"
+    },
+    {
+      q: "Q2. リンパ節の3領域と、そこに集まる細胞の組み合わせとして、正しいものはどれか？",
+      choices: [
+        "皮質＝マクロファージ、傍皮質＝B細胞、髄質＝T細胞",
+        "皮質＝T細胞、傍皮質＝マクロファージ、髄質＝B細胞",
+        "皮質＝B細胞(抗体産生)、傍皮質＝T細胞(抗原提示を受けて活性化)、髄質＝マクロファージ(食作用)",
+        "3領域とも同じ細胞が混ざって存在していて、領域による役割の違いはない"
+      ],
+      correct: 2,
+      explain: "リンパ液は、まず皮質(B細胞が異物を見つけて抗体をつくる準備)に入り、次に傍皮質(T細胞が抗原提示を受けて活性化)、最後に髄質(マクロファージが残りを食べる)を通ります。つまり流れの順番どおりに細胞が配置されています。『入り口から出口へ、B→T→マクロファージ』と覚えましょう。なお、リンパ節の腫れ(腫脹)は中で免疫応答が起きている証拠で、『どこが腫れているか』で病変の場所が推定できます(顎下リンパ節なら口腔内など)。"
+    },
+    {
+      q: "Q3. 脾臓についての説明として、正しいものはどれか？",
+      choices: [
+        "リンパ液を濾過する器官で、リンパ節と同じ働きをする",
+        "血液を濾過する器官で、赤脾髄では古くなった赤血球がマクロファージに処理され鉄が再利用される。白脾髄ではリンパ球が集まり免疫応答が行われる",
+        "T細胞を育てる器官で、胸腺と同じ働きをする",
+        "左上腹部ではなく、右上腹部に位置する器官である"
+      ],
+      correct: 1,
+      explain: "脾臓は『血液専用の浄水場』です。赤脾髄では、寿命約120日の古い赤血球がマクロファージに食べられ、鉄が新しい赤血球の材料として再利用されます。白脾髄ではリンパ球が集積し、血行性に侵入した抗原に対する免疫応答が行われます。リンパ節がリンパ液を濾過するのに対し、脾臓は血液を濾過する、という違いだけです。左上腹部(胃の左側)にあり、血小板の約1/3を貯蔵します。摘出後は莢膜を持つ細菌に対する感染リスクが上がるため、ワクチン接種が推奨されます。"
+    },
+    {
+      q: "Q4. T細胞の『T』とB細胞の『B』の由来と、胸腺の位置づけとして正しいものはどれか？",
+      choices: [
+        "T＝Thymus(胸腺)、B＝Bone marrow(骨髄)。胸腺は骨髄由来の前駆細胞がT細胞へ成熟する教育の場(一次リンパ器官)である",
+        "T＝Tissue(組織)、B＝Blood(血液)。胸腺は血液を濾過する器官である",
+        "T＝Thymus(胸腺)、B＝Bone marrow(骨髄)。胸腺はT細胞が最終的に抗体をつくる現場である",
+        "T＝Toxin(毒素)、B＝Bacteria(細菌)。どちらも免疫細胞の名前とは無関係である"
+      ],
+      correct: 0,
+      explain: "Tは胸腺(Thymus)、Bは骨髄(Bone marrow)に由来する名前で、『名前がそのまま育った場所を表している』ので、意味が分かれば忘れません。骨髄由来のT細胞前駆細胞が胸腺(胸骨の後ろ)で成熟するため、胸腺は『現場』ではなく『教育機関』にあたる一次リンパ器官です。リンパ節や脾臓が現場で免疫応答を行うのに対して、胸腺はT細胞を育てる学校です。"
+    },
+    {
+      q: "Q5. 胸腺で行われる『正の選択』と『負の選択』の説明として、正しい組み合わせはどれか？",
+      choices: [
+        "正の選択＝自己抗原に強く反応する細胞を除去する／負の選択＝自己MHCを認識できる細胞を残す",
+        "正の選択＝自己MHCを認識できる細胞を残す(認識できないと抗原提示を受けられず役に立たない)／負の選択＝自己抗原に強く反応する細胞を除去する(自分の体を攻撃してしまうため)",
+        "正の選択も負の選択も、どちらも自己抗原に反応する細胞を残す選別である",
+        "正の選択も負の選択も、胸腺ではなく脾臓で行われる選別である"
+      ],
+      correct: 1,
+      explain: "正の選択は、自己のMHC分子を認識できるT細胞だけを残す選別です(MHCを読めないT細胞は抗原提示を受けられず役に立たないため)。負の選択は、自己抗原に強く反応するT細胞を除去する選別です(自分の体を攻撃して自己免疫疾患を起こすのを防ぐため)。こうして自己寛容(中枢性トレランス)が成立します。T細胞受容体は遺伝子の組み換えでランダムにつくられるため、『ランダムに作って、厳しく選ぶ』という設計が不可欠です。"
+    },
+    {
+      q: "Q6. 成人になって胸腺が萎縮し脂肪組織に置き換わっても、免疫が『終わり』ではない理由として、正しいものはどれか？",
+      choices: [
+        "胸腺の代わりに、リンパ節が新しいT細胞をすべて作り続けるから",
+        "胸腺の萎縮と同時に、免疫の機能が完全に不要になるから",
+        "子どもの頃に教育されたT細胞が、記憶T細胞として長期間生き続け、末梢での増殖で戦えるから(ただし新しい病原体への対応力は加齢とともに落ちていく＝免疫老化)",
+        "胸腺は成人になっても、子どもと同じ大きさのまま機能し続けるから"
+      ],
+      correct: 2,
+      explain: "胸腺は完全になくなるわけではなく、小さくなって脂肪に置き換わります。新しいT細胞の供給は加齢とともに減りますが、教育済みのT細胞は記憶T細胞として何十年も生き続け、末梢での増殖で戦えます。ただし新しい病原体への対応力は落ちていき、これを免疫老化と呼びます。『胸腺の萎縮＝免疫の終わり』ではない、という理解が、高齢者の感染症リスクを考えるときの土台になります。"
+    },
+    {
+      q: "Q7. 【演習1】毛細血管の壁の構造的特徴として、最も適切なものはどれか？",
+      choices: [
+        "平滑筋が発達しており、高い血圧に耐える",
+        "内腔に弁が複数あり、血液の逆流を防ぐ",
+        "中膜と外膜が発達しており、弾力性に富む",
+        "内皮細胞の単層のみで構成され、壁は極めて薄い"
+      ],
+      correct: 3,
+      explain: "毛細血管の役割は『交換する』ことなので、物質が通り抜けやすいよう壁は内皮細胞の単層(と薄い基底膜)だけです。平滑筋が発達・中膜と外膜が発達しているのは動脈、弁があるのは静脈の特徴です。拡散の効率は膜の厚さに反比例するので、『薄さそのものが機能』であり、補強しないという選択が機能を成立させています。『動脈は送る・静脈は集める・毛細血管は交換する』の3動詞で一瞬で外せます。"
+    },
+    {
+      q: "Q8. 【演習2】肝門脈に関する記述として、最も適切なものはどれか？",
+      choices: [
+        "消化管からの静脈血を集めて肝臓へ運ぶ静脈で、酸素分圧は低いが栄養素濃度は高い",
+        "心臓から直接肝臓へ血液を送る動脈である",
+        "肝臓から出て下大静脈に合流する動脈である",
+        "通常の静脈と同じく、心臓へ直接戻る経路である"
+      ],
+      correct: 0,
+      explain: "肝門脈は、胃・小腸・大腸・膵臓などからの静脈血を集めて肝臓へ運ぶ静脈です。静脈血なので酸素は少ないものの、消化管で吸収した栄養素を大量に含みます(『酸素が少ない』と『栄養が少ない』は別のこと)。心臓から肝臓へ向かうのは肝動脈、肝臓から下大静脈に合流するのは肝静脈です。『名前ではなく経路で判断』し、『名前と実態がずれる場所は出題される場所』と覚えましょう。"
+    },
+    {
+      q: "Q9. 【演習3】リンパ系に関する記述として『誤っているもの』はどれか？",
+      choices: [
+        "リンパ管は一方向に流れ、最終的に鎖骨下静脈に合流する",
+        "リンパ節では、リンパ液中の異物を白血球が捕食・分解する",
+        "リンパ液は心臓から送り出され、全身を巡って再び心臓に戻る",
+        "胸腺は、T細胞が分化・成熟する器官である"
+      ],
+      correct: 2,
+      explain: "リンパ液は組織液を起源とし、組織→リンパ管→リンパ節→鎖骨下静脈と流れる一方向の通路で、心臓を起点としません(心臓のようなポンプもありません)。『心臓から送り出されて全身を巡る』のは血液の記述です。リンパ液は鎖骨下静脈で血液に合流して心臓に戻りますが、そこからまたリンパ管に入ることはないので、『合流するが循環はしない』が正確です。『誤りを選べ』は、確実に正しい記述を3つ確定させるのが鉄則です。"
+    },
+    {
+      q: "Q10. 【発展1】心筋梗塞で左心室のポンプ機能が低下したとき、最も直接的に起こる現象と、その因果の流れはどれか？",
+      choices: [
+        "下肢の浮腫が最初に起こる。左心室が弱ると、足の静脈に最初に血液が溜まるから",
+        "肝臓の腫大が最初に起こる。左心室が弱ると、肝臓への血流が最初に滞るから",
+        "腎臓の血流低下が最初に起こる。ただしこれは心拍出量低下による全身の灌流低下であり、上流に溜まる現象ではない",
+        "肺うっ血が起こる。左心室の拍出力が低下すると、上流(左心房←肺静脈←肺)に血液が滞り、肺毛細血管圧が上昇して水分が漏出し、ガス交換が障害されて呼吸困難になる"
+      ],
+      correct: 3,
+      explain: "ポンプが弱ると、水はポンプの上流に溜まります。左心室の上流は左心房←肺静脈←肺なので、最も直接的なのは肺うっ血です(圧が上がる→水が漏れる→ガス交換が障害される、の3段の因果)。下肢の浮腫や肝腫大はむしろ右心不全の典型で、腎血流低下は心拍出量低下による全身の灌流低下です。問われているのは『起こるか』ではなく『最も直接か』であり、毛細血管の知識(薄い壁だから交換できる＝圧が上がれば漏れる)がここでも効いています。"
+    },
+    {
+      q: "Q11. 【発展2】心拍数70回/分・1回拍出量70mLの安静時から、運動時に心拍数180回/分・1回拍出量100mLになったとき、正しい組み合わせはどれか？",
+      choices: [
+        "安静時4.9L/分、運動時は約2.6倍(心拍数の比だけで倍率を出した誤り)",
+        "安静時4.9L/分、運動時18.0L/分で、約3.7倍",
+        "安静時7.0L/分、運動時は約2.6倍(安静時に運動時の1回拍出量を混ぜた誤り)",
+        "安静時12.6L/分、運動時は約1.4倍(安静時に運動時の心拍数を混ぜた誤り)"
+      ],
+      correct: 1,
+      explain: "心拍出量＝心拍数×1回拍出量です。安静時は70×70mL＝4,900mL/分＝4.9L/分、運動時は180×100mL＝18,000mL/分＝18.0L/分で、18.0÷4.9≒3.67、つまり約3.7倍です。他の選択肢は『どこで混ぜたか』が1つずつ入った誤答で、心拍数だけの比(180÷70≒2.6)、安静時に運動時の1回拍出量を混ぜた(70×100＝7.0)、安静時に運動時の心拍数を混ぜた(180×70＝12.6)、というものです。式を書いて、安静時(70,70)・運動時(180,100)とペアで書けば混ざりません。"
+    },
+    {
+      q: "Q12. 【発展3】皮膚の傷口から黄色ブドウ球菌が侵入したとき、(1)マクロファージの食作用、(2)ヒスタミンの分泌、(3)リンパ節へ届く、(4)樹状細胞の抗原提示、(5)内皮細胞の隙間が緩む、(6)好中球の遊走、(7)B細胞の抗体産生を時間順に並べたものとして、正しいものはどれか？",
+      choices: [
+        "(2)→(5)→(6)→(1)→(3)→(4)→(7)",
+        "(1)→(2)→(3)→(4)→(5)→(6)→(7)",
+        "(2)→(5)→(1)→(6)→(3)→(7)→(4)",
+        "(3)→(4)→(7)→(2)→(5)→(6)→(1)"
+      ],
+      correct: 0,
+      explain: "まず炎症(血管系の反応：ヒスタミン分泌→内皮の隙間が緩む→好中球が遊走)、次に自然免疫(マクロファージの食作用)、最後に適応免疫(リンパ管でリンパ節へ→樹状細胞がT細胞に抗原提示→B細胞が抗体産生)の3段階です。好中球は血管から遊走して数十分〜数時間で現場に到達するため、マクロファージより先に働きます(急性の炎症＝好中球、後半＝マクロファージ)。まず段階を書き出してから、各段階の中で順番を決めるのが時間順問題のコツです。"
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  const answers = [];
+  const root = document.getElementById('quiz-root');
+
+  function render(){
+    if (current >= questions.length){
+      renderResult();
+      return;
+    }
+    const q = questions[current];
+    const pct = Math.round((current/questions.length)*100);
+    root.innerHTML = `
+      <div class="qz-header">
+        <h1>高校生物#41後編 確認テスト「リンパ節・脾臓・胸腺+THEME2総合演習」</h1>
+        <p>全${questions.length}問 ／ 理解できたか自分でチェックしてみましょう</p>
+      </div>
+      <div class="qz-progress-wrap"><div class="qz-progress-bar" style="width:${pct}%"></div></div>
+      <div class="qz-body">
+        <div class="qz-qcount">問題 ${current+1} / ${questions.length}</div>
+        <div class="qz-question">${q.q}</div>
+        <div class="qz-choices">
+          ${q.choices.map((c,i)=>`<button class="qz-choice" data-i="${i}">${c}</button>`).join('')}
+        </div>
+        <div class="qz-explain" id="qz-explain"></div>
+        <button class="qz-nextbtn" id="qz-next">${current === questions.length-1 ? '結果を見る' : '次の問題へ'}</button>
+      </div>
+    `;
+    const buttons = root.querySelectorAll('.qz-choice');
+    buttons.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const i = parseInt(btn.getAttribute('data-i'));
+        buttons.forEach(b=>b.disabled = true);
+        const isCorrect = i === q.correct;
+        if (isCorrect){ score++; btn.classList.add('correct'); }
+        else {
+          btn.classList.add('wrong');
+          buttons[q.correct].classList.add('correct');
+        }
+        answers.push({q: q.q, chosen: q.choices[i], correctAns: q.choices[q.correct], isCorrect});
+        const ex = document.getElementById('qz-explain');
+        ex.textContent = q.explain;
+        ex.classList.add('show');
+        document.getElementById('qz-next').classList.add('show');
+      });
+    });
+    document.getElementById('qz-next').addEventListener('click', ()=>{
+      current++;
+      render();
+    });
+  }
+
+  function renderResult(){
+    const total = questions.length;
+    const rate = Math.round((score/total)*100);
+    let msg = "";
+    if (rate === 100) msg = "全問正解！THEME2「血管系とリンパ系」が完璧に理解できています。次回「酸素とヘモグロビン」もスムーズに進めるはずです。";
+    else if (rate >= 75) msg = "よく理解できています。間違えた問題だけ台本を見返して仕上げましょう。";
+    else if (rate >= 50) msg = "基礎は掴めています。特に胸腺の正の選択・負の選択、心不全の因果、時間順の並べ替えは要復習です。";
+    else msg = "まだ不安でも心配無用！動画をもう一度見返して、まずは『運ぶ→拾う→守る』の全体像から復習しましょう。";
+
+    root.innerHTML = `
+      <div class="qz-header">
+        <h1>高校生物#41後編 確認テスト「リンパ節・脾臓・胸腺+THEME2総合演習」</h1>
+        <p>結果発表</p>
+      </div>
+      <div class="qz-body">
+        <div class="qz-result">
+          <div class="score">${score} <span>/ ${total}問正解（${rate}%）</span></div>
+          <div class="msg">${msg}</div>
+          <button class="qz-retry" id="qz-retry">もう一度挑戦する</button>
+        </div>
+        <div style="margin-top:22px;">
+          <div style="font-weight:700; font-size:13px; color:var(--navy); margin-bottom:8px;">▼ 復習リスト</div>
+          ${answers.map(a=>`
+            <div class="qz-review-item ${a.isCorrect ? 'ok' : 'ng'}">
+              <b>${a.isCorrect ? '○' : '×'}</b> ${a.q}<br>
+              ${a.isCorrect ? '' : `あなたの回答：${a.chosen}<br>正解：${a.correctAns}<br>`}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    document.getElementById('qz-retry').addEventListener('click', ()=>{
+      current = 0; score = 0; answers.length = 0;
+      render();
+    });
+  }
+
+  render();
+})();
+</script>

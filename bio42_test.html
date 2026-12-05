@@ -1,0 +1,390 @@
+<div id="quiz-root"></div>
+<style>
+  #quiz-root {
+    --navy: #0f1c3f;
+    --navy-deep: #08122b;
+    --accent: #c9a24b;
+    --ink: #1c2333;
+    --paper: #f7f8fb;
+    font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  #quiz-root .qz-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color: #fff;
+    padding: 28px 24px;
+    border-radius: 14px 14px 0 0;
+  }
+  #quiz-root .qz-header h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+  }
+  #quiz-root .qz-header p {
+    margin: 0;
+    font-size: 13px;
+    color: #cdd6ee;
+  }
+  #quiz-root .qz-progress-wrap {
+    background: #e2e5ee;
+    height: 6px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 16px 24px 0;
+  }
+  #quiz-root .qz-progress-bar {
+    background: var(--accent);
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  #quiz-root .qz-body {
+    background: #fff;
+    padding: 20px 24px 28px;
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 4px 18px rgba(15,28,63,0.08);
+  }
+  #quiz-root .qz-qcount {
+    font-size: 12px;
+    color: var(--navy);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  #quiz-root .qz-question {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+  }
+  #quiz-root .qz-choice {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--paper);
+    border: 1.5px solid #dde1ec;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: var(--ink);
+  }
+  #quiz-root .qz-choice:hover:not(:disabled) {
+    border-color: var(--navy);
+    background: #eef1f9;
+  }
+  #quiz-root .qz-choice.correct {
+    background: #e8f5ec;
+    border-color: #3fa564;
+    color: #1f6b3b;
+    font-weight: 700;
+  }
+  #quiz-root .qz-choice.wrong {
+    background: #fbeaea;
+    border-color: #d4645f;
+    color: #a83a35;
+    font-weight: 700;
+  }
+  #quiz-root .qz-choice:disabled { cursor: default; }
+  #quiz-root .qz-explain {
+    margin-top: 14px;
+    background: #f1f3fb;
+    border-left: 4px solid var(--navy);
+    padding: 12px 14px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    border-radius: 6px;
+    display: none;
+  }
+  #quiz-root .qz-explain.show { display: block; }
+  #quiz-root .qz-nextbtn {
+    margin-top: 18px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+  }
+  #quiz-root .qz-nextbtn.show { display: inline-block; }
+  #quiz-root .qz-nextbtn:hover { background: var(--navy-deep); }
+  #quiz-root .qz-result {
+    text-align: center;
+    padding: 10px 0;
+  }
+  #quiz-root .qz-result .score {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 10px 0 4px;
+  }
+  #quiz-root .qz-result .score span { font-size: 18px; color: #7a8199; }
+  #quiz-root .qz-result .msg {
+    font-size: 14px;
+    color: var(--ink);
+    margin-bottom: 18px;
+    line-height: 1.7;
+  }
+  #quiz-root .qz-retry {
+    background: var(--accent);
+    color: #3a2d0c;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13.5px;
+  }
+  #quiz-root .qz-review-item {
+    text-align: left;
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  #quiz-root .qz-review-item b { color: var(--navy); }
+  #quiz-root .qz-review-item.ng { border-left: 4px solid #d4645f; }
+  #quiz-root .qz-review-item.ok { border-left: 4px solid #3fa564; }
+</style>
+<script>
+(function(){
+  const questions = [
+    {
+      q: "Q1. PO₂が100mmHgのとき、全血100mLあたりの酸素量は、血しょうに溶けている分が約0.3mL、Hbに結合した分を含めると約20mLである。この数字から言えることとして、最も適切なものはどれか？",
+      choices: [
+        "酸素は水によく溶けるので、Hbがなくても全身に十分運べる",
+        "溶けている酸素の量と、Hbを含めた総量は同じである",
+        "酸素は液体に溶かして運ぶには向いておらず、色素タンパク質と可逆的に結合させて運ぶ方が桁違いに効率的である",
+        "Hbは酸素を運ぶ働きをしておらず、赤い色をつけているだけである"
+      ],
+      correct: 2,
+      explain: "同じ血液100mLの中で、溶けている酸素は約0.3mL、Hbに結合した分を含めると約20mLで、60倍以上の差があります(20÷0.3≒67)。だから体は、酸素を液体に溶かして運ぶ道ではなく、色素タンパク質(呼吸色素)に結合させて運ぶ道を選びました。答案の骨は『酸素は溶けにくい→可逆的に結合させて輸送量を増やす→必要な組織で解離させて受け渡す』の3つです。"
+    },
+    {
+      q: "Q2. 約20mLという酸素量の内訳として、正しい説明はどれか？また、貧血についての記述として正しいものはどれか？",
+      choices: [
+        "ほぼ全部が血しょうに溶けた酸素である。貧血ではPO₂が下がるので、酸素量が減る",
+        "成人Hb約15g/dL × Hb1gあたり最大約1.34mL≒約20mLで、ほぼ全部がHbに結合した酸素である。貧血ではPO₂が正常でもHbが少ないため、運べる酸素の総量が減る",
+        "約20mLのうち半分は溶存分、半分はHb結合分である。貧血でも運べる酸素の総量は変わらない",
+        "約20mLはHbの個数ではなく、赤血球の大きさで決まる。貧血は赤血球が大きくなる病気である"
+      ],
+      correct: 1,
+      explain: "15×1.34≒20mLで、約20mLの正体はほぼ全部がHbに積まれた酸素です。溶けている約0.3mLは、その横にちょこんと載っているだけです。そのため、Hbが少ない貧血では、PO₂や飽和度が正常でも運べる酸素の総量が減ります。検査で『酸素飽和度』と『Hb濃度』を別々に見るのは、この2つが別の量だからです。分圧だけ見て安心してはいけない、という臨床の感覚につながります。"
+    },
+    {
+      q: "Q3. 呼吸色素の定義にある『可逆的に結合する』の意味として、正しいものはどれか？",
+      choices: [
+        "酸素と一度結合したら、二度と離れない",
+        "結合もできるし解離もできる。肺で受け取り、組織で渡すという往復ができる",
+        "酸素と結合するときだけ、色が変わる",
+        "酸素以外の物質とは、一切結合しない"
+      ],
+      correct: 1,
+      explain: "可逆とは、行きっぱなしにならず、条件が変われば逆向きにも進めることです。Hbでいえば、結合もでき、解離もできる。この往復ができるから運び手として使えるのであって、くっつくだけのタンパク質では配達になりません。もしHbが酸素を握りしめたまま離さなければ、組織は酸欠になります。"
+    },
+    {
+      q: "Q4. Hb1分子が結合できるO₂の最大数が『4分子』になる理由を、構造から説明した記述として最も適切なものはどれか？",
+      choices: [
+        "Hbは四次構造をもつので、四次だから4分子である",
+        "O₂は酸素原子が2個からなるので、2×2で4分子である",
+        "α鎖が2本あるので、最大2分子である",
+        "α鎖2本とβ鎖2本の計4つのサブユニットがあり、各サブユニットのヘムに含まれるFe²⁺1個にO₂が1分子ずつ結合するため"
+      ],
+      correct: 3,
+      explain: "鎖4本→各鎖にヘム1つ→各ヘムにFe²⁺1個→Fe²⁺1個にO₂1分子、と数え換えが二段階入ります。答案には『各』という言葉を入れ、『計4本』と『1対1』の二点を書くのが採点のポイントです。『四次だから4』は理由になっていません。『2』はαの添字だけを見てβを数え忘れた答え、『8』は酸素原子の数を分子の数と混同した答えで、問われているのは分子の数です。"
+    },
+    {
+      q: "Q5. タンパク質の『四次構造』の定義として、正しいものはどれか？",
+      choices: [
+        "アミノ酸が4個つながった構造",
+        "複数のポリペプチド鎖が集まって、一つの働く形になったもの(鎖の集まり方)",
+        "タンパク質の全体の立体的な形(三次構造と同じ意味)",
+        "必ず4本の鎖が集まった構造のこと"
+      ],
+      correct: 1,
+      explain: "一次構造がアミノ酸の並び、二次構造が部分的な折りたたみ、三次構造が全体の立体形で、複数の鎖が集まって一つの働く形になったものが四次構造です。『四次だから四本』ではなく、仮に二本でも鎖どうしが組み合わさって働く形なら四次構造です。四次構造＝鎖の集まり方、と覚えましょう。この集まりがあるから、一か所の結合が他の席の結合しやすさを変える協同性が生まれます。"
+    },
+    {
+      q: "Q6. ヘムの中心にある『Fe²⁺』と、メトヘモグロビンについての説明として、正しいものはどれか？",
+      choices: [
+        "Fe²⁺の『2＋』は鉄が2個あるという意味で、メトヘモグロビンは鉄が1個に減ったHbである",
+        "『2＋』は電荷(二価の鉄イオン)を表す。鉄が酸化されてFe³⁺になったHbがメトヘモグロビンで、その席は酸素を正常に結合できなくなる",
+        "メトヘモグロビンは、酸素が結合した状態のHbのことである",
+        "Fe²⁺は鉄ではなく、銅を表す記号である"
+      ],
+      correct: 1,
+      explain: 'Fe²⁺の右上の「2＋」は電荷で、二価の鉄イオンを表します。鉄が電子を失ってFe²⁺からFe³⁺になると、その席は正常に酸素を結合できません。これがメトヘモグロビンです。酸素が結合したHbは、また酸素を外せます。しかし鉄が酸化されたHbは、席そのものが使えなくなっているので、同じ「酸素」という言葉が出ても起きていることが違います。'
+    },
+    {
+      q: "Q7. ヘモシアニンについての説明として、正しいものはどれか？",
+      choices: [
+        "Feを含み、酸素結合時に赤色で、赤血球の中に存在する",
+        "Cuを含み、酸素と結合すると青く見える。銅原子2個でO₂1分子を結合し、血リンパに溶けて存在する(イカ・タコ・貝、エビ・カニなど)",
+        "Feを含み、酸素結合時に赤色で、血しょうに溶けて存在する",
+        "Cuを含み、酸素を外した状態でも常に青色をしている"
+      ],
+      correct: 1,
+      explain: "ヘモシアニンは銅(Cu)を含む呼吸色素で、酸素が結合すると青く見え、酸素を外した状態では青く見えません。銅原子2個でO₂1分子を結合し(鉄1個に酸素1個のHbとは数え方が違う)、軟体動物や節足動物の血リンパに溶けています。赤血球の中には入っていません。表で整理すると、ヘモグロビン＝Fe・赤・赤血球内、ヘモシアニン＝Cu・青・血リンパ、エリトロクルオリン＝Fe・赤・血しょうです。"
+    },
+    {
+      q: "Q8. ミミズなどのエリトロクルオリンについて、正しい理解はどれか？",
+      choices: [
+        "分子量が約56倍なので、酸素もヒトのHbの56倍運べる",
+        "赤い色素なので、ヒトのHbと同じく赤血球の中に存在する",
+        "Feを含み酸素結合時に赤いが、赤血球に入らず血しょうに直接溶けている巨大な分子である。『赤い色素だから赤血球内にある』は、この例が反例になる",
+        "銅を含むため、酸素結合時に青く見える"
+      ],
+      correct: 2,
+      explain: "エリトロクルオリンはFeを含み赤色で、血しょうに直接溶けている巨大な分子(約360万、ヒトのHb約6.4万の約56倍)です。ただし56倍は『分子の重さ』の話であって、『酸素を56倍運ぶ』という意味ではありません。単位と何を比べているかをいつも確認しましょう。『赤い色素だから赤血球内にある』という選択肢は、ミミズが反例となるひっかけです。色と居場所は別の列で判断します。"
+    },
+    {
+      q: "Q9. 『Hb ＋ O₂ ⇌ HbO₂』の読み方として、正しいものはどれか？",
+      choices: [
+        "酸素が単独で書かれている側(左)が解離(手放す)で、結合している側(右)が結合。肺では右向き、活動中の組織では左向きに進む",
+        "左向きが結合で、右向きが解離。式の左右が入れ替わっても、答えは入れ替わらない",
+        "この式は、Hb1分子にO₂が1分子しか載らないことを意味している",
+        "酸素が移動する向きと、式の向きは常に同じ意味である"
+      ],
+      correct: 0,
+      explain: "向きの問題は矢印の暗記ではなく、読み方で解きます。酸素が単独で書かれている側が解離、結合している側が結合です。肺では肺胞のPO₂が血液より高く、酸素が血液へ拡散してHbに結合する(右)、活動中の組織では酸素が使われてPO₂が下がり、Hbが酸素を解離する(左)。なお、これは受け渡しの向きを示す模式式で、満席までなら Hb＋4O₂⇌Hb(O₂)₄ と書けます。酸素が移動する向き(拡散)と式の向きは別の話です。"
+    },
+    {
+      q: "Q10. 活動中の筋肉でHbが酸素を手放しやすくなる4つの条件と、『親和性』の説明として、正しいものはどれか？",
+      choices: [
+        "4つの条件はすべて、PO₂が下がることで説明できる",
+        "PO₂↓・PCO₂↑・pH↓(H⁺↑)・温度↑。PO₂の低下は酸素が少なくなって外れる話で、PCO₂↑・pH↓・温度↑は、同じPO₂でもHbが酸素を握りにくくなる(親和性が下がる)話である",
+        "4つの条件は、すべて同じPO₂でも親和性を下げる条件である",
+        "血液が肺を出た瞬間から、動脈を流れている間にも酸素を降ろし始める"
+      ],
+      correct: 1,
+      explain: "PO₂の低下は、酸素そのものが少なくなって外れる話です。一方、PCO₂↑・pH↓・温度↑は、酸素は同じだけ来ているのに、Hbの側が握らなくなった(親和性が下がった)話で、たとえるなら客の数は同じなのに椅子が座りにくくなった状態です。『酸素解離を促す条件を挙げよ』なら4つ、『同じPO₂で親和性を下げる条件を挙げよ』ならPCO₂↑・pH↓・温度↑の3つです。また、血液が肺を出た瞬間から降ろすわけではなく、酸素を降ろすのは組織の毛細血管です。"
+    },
+    {
+      q: "Q11. ボーア効果の定義と範囲として、正しいものはどれか？",
+      choices: [
+        "PO₂の低下、温度の上昇、CO₂、H⁺のすべてを含む現象",
+        "温度の上昇によって、Hbが酸素を放しやすくなる現象",
+        "CO₂とH⁺によってHbの酸素親和性が下がり、酸素の解離が促される現象。温度の作用やPO₂低下そのものは含まない(1904年、C.ボーアが報告)",
+        "Hbが酸素と強く結合して、離さなくなる現象"
+      ],
+      correct: 2,
+      explain: "ボーア効果は、CO₂とH⁺によってHbの酸素親和性が下がり、解離が促される現象で、温度上昇による作用やPO₂が下がるだけの話は含めません。CO₂＋H₂O⇌H₂CO₃⇌H⁺＋HCO₃⁻ より、CO₂が増えるとH⁺が増える方向に働くので、CO₂とH⁺はつながっています。ボーア効果は肺でも逆向きに働き、肺ではCO₂が外へ出てH⁺が減り、親和性が上がって酸素を積みやすくなります。組織で降ろす仕組みは、肺で積む仕組みと表裏一体です。"
+    },
+    {
+      q: "Q12. 『Hb量・PO₂・温度をそろえた二つの試料で、CO₂分圧が高い方が結合酸素量が少なかった。理由を述べよ』という問題への答案として、最も適切なものはどれか？",
+      choices: [
+        "CO₂分圧が高いと、PO₂が下がるから",
+        "温度が上がって、酸素が外れやすくなったから",
+        "CO₂分圧の上昇によりHbの酸素親和性が低下し、酸素の解離が促進されたため(ボーア効果)",
+        "Hbの量が減ったから"
+      ],
+      correct: 2,
+      explain: "Hb量・PO₂・温度がそろっているので、PO₂の低下や温度では説明できません。それでも違いが出る、つまり親和性が違うということです。答案は『現象→理由→名前』の順に、『CO₂分圧の上昇によりHbの酸素親和性が低下し、酸素の解離が促進されたため(ボーア効果)』と書きます。pH低下も与えられていれば、それも根拠に加えます。実験結果を説明するときは、問題文に書かれていない条件を勝手に足さないことが大切です。"
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  const answers = [];
+  const root = document.getElementById('quiz-root');
+
+  function render(){
+    if (current >= questions.length){
+      renderResult();
+      return;
+    }
+    const q = questions[current];
+    const pct = Math.round((current/questions.length)*100);
+    root.innerHTML = `
+      <div class="qz-header">
+        <h1>高校生物#42 確認テスト「酸素とヘモグロビン」</h1>
+        <p>全${questions.length}問 ／ 理解できたか自分でチェックしてみましょう</p>
+      </div>
+      <div class="qz-progress-wrap"><div class="qz-progress-bar" style="width:${pct}%"></div></div>
+      <div class="qz-body">
+        <div class="qz-qcount">問題 ${current+1} / ${questions.length}</div>
+        <div class="qz-question">${q.q}</div>
+        <div class="qz-choices">
+          ${q.choices.map((c,i)=>`<button class="qz-choice" data-i="${i}">${c}</button>`).join('')}
+        </div>
+        <div class="qz-explain" id="qz-explain"></div>
+        <button class="qz-nextbtn" id="qz-next">${current === questions.length-1 ? '結果を見る' : '次の問題へ'}</button>
+      </div>
+    `;
+    const buttons = root.querySelectorAll('.qz-choice');
+    buttons.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const i = parseInt(btn.getAttribute('data-i'));
+        buttons.forEach(b=>b.disabled = true);
+        const isCorrect = i === q.correct;
+        if (isCorrect){ score++; btn.classList.add('correct'); }
+        else {
+          btn.classList.add('wrong');
+          buttons[q.correct].classList.add('correct');
+        }
+        answers.push({q: q.q, chosen: q.choices[i], correctAns: q.choices[q.correct], isCorrect});
+        const ex = document.getElementById('qz-explain');
+        ex.textContent = q.explain;
+        ex.classList.add('show');
+        document.getElementById('qz-next').classList.add('show');
+      });
+    });
+    document.getElementById('qz-next').addEventListener('click', ()=>{
+      current++;
+      render();
+    });
+  }
+
+  function renderResult(){
+    const total = questions.length;
+    const rate = Math.round((score/total)*100);
+    let msg = "";
+    if (rate === 100) msg = "全問正解！酸素とヘモグロビンの基礎が完璧に理解できています。次回「酸素解離曲線」もスムーズに進めるはずです。";
+    else if (rate >= 75) msg = "よく理解できています。間違えた問題だけ台本を見返して仕上げましょう。";
+    else if (rate >= 50) msg = "基礎は掴めています。特にHbの最大結合数の数え方と、PO₂低下と親和性低下の区別、ボーア効果の範囲は要復習です。";
+    else msg = "まだ不安でも心配無用！動画をもう一度見返して、まずは『4本の鎖に4つのヘム』と『肺で積む・組織で降ろす』の2つから復習しましょう。";
+
+    root.innerHTML = `
+      <div class="qz-header">
+        <h1>高校生物#42 確認テスト「酸素とヘモグロビン」</h1>
+        <p>結果発表</p>
+      </div>
+      <div class="qz-body">
+        <div class="qz-result">
+          <div class="score">${score} <span>/ ${total}問正解（${rate}%）</span></div>
+          <div class="msg">${msg}</div>
+          <button class="qz-retry" id="qz-retry">もう一度挑戦する</button>
+        </div>
+        <div style="margin-top:22px;">
+          <div style="font-weight:700; font-size:13px; color:var(--navy); margin-bottom:8px;">▼ 復習リスト</div>
+          ${answers.map(a=>`
+            <div class="qz-review-item ${a.isCorrect ? 'ok' : 'ng'}">
+              <b>${a.isCorrect ? '○' : '×'}</b> ${a.q}<br>
+              ${a.isCorrect ? '' : `あなたの回答：${a.chosen}<br>正解：${a.correctAns}<br>`}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    document.getElementById('qz-retry').addEventListener('click', ()=>{
+      current = 0; score = 0; answers.length = 0;
+      render();
+    });
+  }
+
+  render();
+})();
+</script>

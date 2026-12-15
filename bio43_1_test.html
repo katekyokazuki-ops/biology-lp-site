@@ -1,390 +1,399 @@
-<div id="quiz-root"></div>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>#43前編 確認テスト｜酸素解離曲線（10問・解説付き）</title>
 <style>
-  #quiz-root {
-    --navy: #0f1c3f;
-    --navy-deep: #08122b;
-    --accent: #c9a24b;
-    --ink: #1c2333;
-    --paper: #f7f8fb;
-    font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
-    color: var(--ink);
-    background: var(--paper);
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0;
+:root{
+  --bg:#eef2f7; --surface:#ffffff; --surface2:#f6f8fb; --ink:#17233b; --muted:#5b6b84;
+  --line:#d7e0ec; --navy:#23406e; --navy2:#162c4f; --red:#c93a3a; --red-soft:#fdecec;
+  --teal:#0f7a6d; --teal-soft:#e2f4f0; --amber:#9a6200; --amber-soft:#fff3d6;
+  --choice:#ffffff; --choice-hover:#eef4fc; --shadow:0 10px 30px rgba(23,35,59,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1420; --surface:#162032; --surface2:#1b2942; --ink:#edf2fa; --muted:#a9b8cf;
+    --line:#2c3d5a; --navy:#7fa8e8; --navy2:#a9c6f5; --red:#ff8a8a; --red-soft:#3a2028;
+    --teal:#5fd3bf; --teal-soft:#173a36; --amber:#f2c66d; --amber-soft:#3a2f16;
+    --choice:#18263e; --choice-hover:#213453; --shadow:0 10px 30px rgba(0,0,0,.35);
   }
-  #quiz-root .qz-header {
-    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
-    color: #fff;
-    padding: 28px 24px;
-    border-radius: 14px 14px 0 0;
-  }
-  #quiz-root .qz-header h1 {
-    margin: 0 0 6px;
-    font-size: 20px;
-    letter-spacing: 0.02em;
-  }
-  #quiz-root .qz-header p {
-    margin: 0;
-    font-size: 13px;
-    color: #cdd6ee;
-  }
-  #quiz-root .qz-progress-wrap {
-    background: #e2e5ee;
-    height: 6px;
-    border-radius: 4px;
-    overflow: hidden;
-    margin: 16px 24px 0;
-  }
-  #quiz-root .qz-progress-bar {
-    background: var(--accent);
-    height: 100%;
-    width: 0%;
-    transition: width 0.3s ease;
-  }
-  #quiz-root .qz-body {
-    background: #fff;
-    padding: 20px 24px 28px;
-    border-radius: 0 0 14px 14px;
-    box-shadow: 0 4px 18px rgba(15,28,63,0.08);
-  }
-  #quiz-root .qz-qcount {
-    font-size: 12px;
-    color: var(--navy);
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    margin-bottom: 8px;
-  }
-  #quiz-root .qz-question {
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.6;
-    margin-bottom: 16px;
-    white-space: pre-wrap;
-  }
-  #quiz-root .qz-choice {
-    display: block;
-    width: 100%;
-    text-align: left;
-    background: var(--paper);
-    border: 1.5px solid #dde1ec;
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 9px;
-    font-size: 14px;
-    line-height: 1.5;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    color: var(--ink);
-  }
-  #quiz-root .qz-choice:hover:not(:disabled) {
-    border-color: var(--navy);
-    background: #eef1f9;
-  }
-  #quiz-root .qz-choice.correct {
-    background: #e8f5ec;
-    border-color: #3fa564;
-    color: #1f6b3b;
-    font-weight: 700;
-  }
-  #quiz-root .qz-choice.wrong {
-    background: #fbeaea;
-    border-color: #d4645f;
-    color: #a83a35;
-    font-weight: 700;
-  }
-  #quiz-root .qz-choice:disabled { cursor: default; }
-  #quiz-root .qz-explain {
-    margin-top: 14px;
-    background: #f1f3fb;
-    border-left: 4px solid var(--navy);
-    padding: 12px 14px;
-    font-size: 13.5px;
-    line-height: 1.7;
-    border-radius: 6px;
-    display: none;
-  }
-  #quiz-root .qz-explain.show { display: block; }
-  #quiz-root .qz-nextbtn {
-    margin-top: 18px;
-    background: var(--navy);
-    color: #fff;
-    border: none;
-    padding: 11px 22px;
-    border-radius: 24px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    display: none;
-  }
-  #quiz-root .qz-nextbtn.show { display: inline-block; }
-  #quiz-root .qz-nextbtn:hover { background: var(--navy-deep); }
-  #quiz-root .qz-result {
-    text-align: center;
-    padding: 10px 0;
-  }
-  #quiz-root .qz-result .score {
-    font-size: 40px;
-    font-weight: 800;
-    color: var(--navy);
-    margin: 10px 0 4px;
-  }
-  #quiz-root .qz-result .score span { font-size: 18px; color: #7a8199; }
-  #quiz-root .qz-result .msg {
-    font-size: 14px;
-    color: var(--ink);
-    margin-bottom: 18px;
-    line-height: 1.7;
-  }
-  #quiz-root .qz-retry {
-    background: var(--accent);
-    color: #3a2d0c;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 22px;
-    font-weight: 700;
-    cursor: pointer;
-    font-size: 13.5px;
-  }
-  #quiz-root .qz-review-item {
-    text-align: left;
-    background: var(--paper);
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 10px;
-    font-size: 13px;
-    line-height: 1.6;
-  }
-  #quiz-root .qz-review-item b { color: var(--navy); }
-  #quiz-root .qz-review-item.ng { border-left: 4px solid #d4645f; }
-  #quiz-root .qz-review-item.ok { border-left: 4px solid #3fa564; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;
+  line-height:1.75;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 56px}
+.hero{background:linear-gradient(150deg,var(--navy2),#2c5aa0);color:#fff;border-radius:20px;
+  padding:28px 24px 24px;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.hero{background:linear-gradient(150deg,#1c3358,#274b82)}}
+.eyebrow{font-size:.82rem;letter-spacing:.08em;opacity:.85;margin:0 0 6px;font-weight:700}
+h1{font-size:clamp(1.45rem,4.5vw,2.1rem);line-height:1.35;margin:0 0 10px}
+.hero p{margin:0;opacity:.94}
+.catch{margin-top:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+  border-radius:12px;padding:12px 16px;font-weight:800;font-size:clamp(1.02rem,3.4vw,1.25rem);text-align:center}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.rules span{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:.86rem;font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:22px;margin-top:18px;box-shadow:var(--shadow)}
+.card h2{font-size:1.12rem;margin:0 0 6px}
+.card .sub{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+figure{margin:0}
+figcaption{color:var(--muted);font-size:.88rem;margin-top:8px}
+svg{width:100%;height:auto;display:block}
+.axis{stroke:var(--muted);stroke-width:1.6}
+.grid{stroke:var(--line);stroke-width:1}
+.tick{fill:var(--muted);font-size:13px}
+.axislabel{fill:var(--ink);font-size:14px;font-weight:700}
+.curve-hb{fill:none;stroke:var(--red);stroke-width:3.4;stroke-linecap:round}
+.curve-mb{fill:none;stroke:var(--teal);stroke-width:2.6;stroke-dasharray:6 5;stroke-linecap:round}
+.pt{fill:var(--navy);stroke:var(--surface);stroke-width:2}
+.ptlabel{fill:var(--ink);font-size:14px;font-weight:800}
+.legend-hb{fill:var(--red);font-size:14px;font-weight:800}
+.legend-mb{fill:var(--teal);font-size:14px;font-weight:800}
+.guide{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4}
+.statusbar{position:sticky;top:0;z-index:5;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:12px 16px;margin-top:18px;box-shadow:var(--shadow)}
+.statusrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800}
+.statusrow .score{color:var(--navy)}
+.bar{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2c5aa0,var(--teal));transition:width .35s ease}
+.q{scroll-margin-top:110px}
+.qhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.qnum{background:var(--navy2);color:#fff;border-radius:8px;padding:2px 10px;font-weight:800;font-size:.9rem;flex:none}
+@media (prefers-color-scheme:dark){.qnum{background:#2c5aa0}}
+.qtag{color:var(--muted);font-size:.85rem;font-weight:700}
+.qtext{font-size:1.06rem;font-weight:700;margin:12px 0 14px;line-height:1.7}
+.choices{display:grid;gap:10px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;
+  background:var(--choice);color:var(--ink);border:1.6px solid var(--line);border-radius:12px;
+  padding:12px 14px;font:inherit;font-size:.98rem;line-height:1.65;cursor:pointer;transition:background .15s,border-color .15s}
+.choice:hover:not(:disabled){background:var(--choice-hover);border-color:var(--navy)}
+.choice:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.choice .mark{flex:none;width:28px;height:28px;border-radius:50%;border:1.6px solid var(--muted);
+  display:grid;place-items:center;font-weight:800;font-size:.85rem;margin-top:1px}
+.choice:disabled{cursor:default;opacity:.92}
+.choice.correct{background:var(--teal-soft);border-color:var(--teal)}
+.choice.correct .mark{background:var(--teal);border-color:var(--teal);color:#fff}
+.choice.wrong{background:var(--red-soft);border-color:var(--red)}
+.choice.wrong .mark{background:var(--red);border-color:var(--red);color:#fff}
+.feedback{display:none;margin-top:14px;border-radius:12px;padding:14px 16px}
+.feedback.show{display:block}
+.feedback.ok{background:var(--teal-soft);border:1px solid var(--teal)}
+.feedback.ng{background:var(--red-soft);border:1px solid var(--red)}
+.feedback .verdict{font-weight:900;font-size:1.05rem;margin:0 0 4px}
+.feedback.ok .verdict{color:var(--teal)}
+.feedback.ng .verdict{color:var(--red)}
+.feedback p{margin:0}
+.result{display:none;text-align:center}
+.result.show{display:block}
+.result .big{font-size:clamp(2rem,7vw,3rem);font-weight:900;line-height:1.2;margin:6px 0}
+.result .judge{font-size:1.25rem;font-weight:900}
+.result .judge.pass{color:var(--teal)}
+.result .judge.fail{color:var(--amber)}
+.result p{color:var(--muted)}
+.retry{min-height:52px;border:0;border-radius:12px;background:#2c5aa0;color:#fff;font:inherit;
+  font-weight:800;font-size:1rem;padding:12px 28px;cursor:pointer;margin-top:10px}
+.retry:hover{background:#234c87}
+.retry:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+footer{color:var(--muted);font-size:.88rem;text-align:center;margin-top:26px}
+@media (max-width:560px){.card{padding:18px 16px}.hero{padding:22px 18px}}
 </style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">ゼロからわかる高校生物 #43前編</p>
+  <h1>#43前編 確認テスト｜酸素解離曲線（10問・解説付き）</h1>
+  <p>動画の内容が身についたか、10問で確かめましょう。選ぶとその場で正誤と解説が出ます。</p>
+  <div class="catch">合言葉：左＝受け取り上手／右＝手放し上手</div>
+  <div class="rules"><span>全10問・4択</span><span>8問以上で合格</span><span>範囲：グラフの読み方〜ミオグロビン</span></div>
+</header>
+
+<section class="card" aria-labelledby="fig-title">
+  <h2 id="fig-title">まず模式図を確認</h2>
+  <p class="sub">肺胞ではほぼ満タン、組織では一部を手放す。この2点の読み取りがすべての出発点です。</p>
+  <figure>
+    <svg viewBox="0 0 720 430" role="img" aria-label="酸素解離曲線の模式図。横軸は酸素分圧PO2（mmHg）、縦軸はヘモグロビン酸素飽和度（パーセント）。肺胞はPO2約100で約97パーセント、組織はPO2約40で約75パーセント。">
+      <!-- grid: x 90..660 = PO2 0..110 ; y 350..40 = 0..100% -->
+      <line class="grid" x1="90" y1="272.5" x2="660" y2="272.5"/>
+      <line class="grid" x1="90" y1="195" x2="660" y2="195"/>
+      <line class="grid" x1="90" y1="117.5" x2="660" y2="117.5"/>
+      <line class="grid" x1="90" y1="40" x2="660" y2="40"/>
+      <line class="axis" x1="90" y1="350" x2="660" y2="350"/>
+      <line class="axis" x1="90" y1="350" x2="90" y2="30"/>
+      <text class="tick" x="78" y="355" text-anchor="end">0</text>
+      <text class="tick" x="78" y="277" text-anchor="end">25</text>
+      <text class="tick" x="78" y="200" text-anchor="end">50</text>
+      <text class="tick" x="78" y="122" text-anchor="end">75</text>
+      <text class="tick" x="78" y="45" text-anchor="end">100</text>
+      <text class="tick" x="90" y="374" text-anchor="middle">0</text>
+      <text class="tick" x="193.6" y="374" text-anchor="middle">20</text>
+      <text class="tick" x="297.3" y="374" text-anchor="middle">40</text>
+      <text class="tick" x="400.9" y="374" text-anchor="middle">60</text>
+      <text class="tick" x="504.5" y="374" text-anchor="middle">80</text>
+      <text class="tick" x="608.2" y="374" text-anchor="middle">100</text>
+      <text class="axislabel" x="375" y="406" text-anchor="middle">酸素分圧 PO₂（mmHg）</text>
+      <text class="axislabel" x="26" y="195" text-anchor="middle" transform="rotate(-90 26 195)">Hb酸素飽和度（％）</text>
+      <!-- Mb hyperbola: P50~3 -->
+      <path class="curve-mb" d="M90,350 C110,190 140,105 200,74 C280,52 420,45 660,43"/>
+      <!-- Hb sigmoid through (40,75)=(297,117.5), (100,97)=(608,49) -->
+      <path class="curve-hb" d="M90,348 C150,344 190,320 222,262 C248,215 268,158 297,117.5 C340,72 420,55 608,49 L660,47"/>
+      <line class="guide" x1="297.3" y1="117.5" x2="297.3" y2="350"/>
+      <line class="guide" x1="90" y1="117.5" x2="297.3" y2="117.5"/>
+      <line class="guide" x1="608.2" y1="49.3" x2="608.2" y2="350"/>
+      <line class="guide" x1="90" y1="49.3" x2="608.2" y2="49.3"/>
+      <circle class="pt" cx="297.3" cy="117.5" r="7"/>
+      <circle class="pt" cx="608.2" cy="49.3" r="7"/>
+      <text class="ptlabel" x="312" y="106">組織 PO₂約40・約75％</text>
+      <text class="ptlabel" x="600" y="82" text-anchor="end">肺胞 PO₂約100・約97％</text>
+      <text class="legend-hb" x="452" y="120">Hb（S字）</text>
+      <text class="legend-mb" x="150" y="60">Mb（双曲線）</text>
+    </svg>
+    <figcaption>酸素解離曲線の模式図。肺胞（PO₂約100mmHg・飽和度約97％）で受け取り、組織（PO₂約40mmHg・約75％）で手放します。差は約22ポイントです。</figcaption>
+  </figure>
+</section>
+
+<div class="statusbar" aria-live="polite">
+  <div class="statusrow">
+    <span id="progressText">回答 0 / 10問</span>
+    <span class="score" id="scoreText">正解 0問</span>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="progressBar"></i></div>
+</div>
+
+<main id="quiz"></main>
+
+<section class="card result" id="result" aria-live="polite">
+  <h2>採点結果</h2>
+  <div class="big" id="resultScore">0 / 10</div>
+  <div class="judge" id="resultJudge"></div>
+  <p id="resultMsg"></p>
+  <button class="retry" id="retryBtn" type="button">もう一度挑戦する</button>
+</section>
+
+<footer>ゼロからわかる高校生物 #43前編「酸素解離曲線」確認テスト｜合言葉：左＝受け取り上手／右＝手放し上手</footer>
+</div>
+
 <script>
-(function(){
-  const questions = [
-    {
-      q: "Q1. 酸素解離曲線の軸と、酸素飽和度の定義として、正しいものはどれか？",
-      choices: [
-        "横軸はHbの酸素飽和度、縦軸は酸素分圧(PO₂)で、飽和度は血液100mL中の酸素の量(mL)である",
-        "横軸はPO₂(酸素分圧)、縦軸はHbの酸素飽和度(％)で、飽和度は『全ヘム(酸素が座れる席の総数)のうち何％に酸素が結合しているか』という割合である",
-        "横軸も縦軸も、血液中の酸素の量(mL)を表している",
-        "縦軸は酸素含有量(mL)で、貧血では飽和度が下がる"
-      ],
-      correct: 1,
-      explain: "横軸が酸素分圧(PO₂、まわりの酸素の濃さ)、縦軸がHbの酸素飽和度(％、割合)です。飽和度は、Hb分子の個数ではなく、酸素が結合できる席(ヘム)の総数を100％として数えた割合で、量(mL)ではありません。『分圧＝濃さ』『飽和度＝割合』『含有量＝実際の量(mL)』の3つを区別するのが、この単元の出発点です。答案で縦軸を『酸素量』と書くと減点です。『形より先に軸を見る』と覚えましょう。"
-    },
-    {
-      q: "Q2. 基本の曲線で、肺胞(PO₂約100mmHg)と組織(PO₂約40mmHg)の読み取りとして、正しいものはどれか？",
-      choices: [
-        "肺胞は急峻な傾斜の途中にあり、組織は高原部分にある",
-        "肺胞も組織も、どちらも高原部分にある",
-        "肺胞は飽和度約97％の高原部分(ほぼ満タン)、組織は飽和度約75％で急峻な傾斜の途中にあり、約22ポイントを渡す。ただし数値は代表値で、問題文に別の数値があれば問題文に従う",
-        "肺胞は飽和度約75％、組織は飽和度約97％で、組織の方がより多くの酸素を抱えている"
-      ],
-      correct: 2,
-      explain: "肺胞では曲線がほぼ平らな高原部分に乗っていて、PO₂が多少ずれても飽和度はほとんど変わらず、確実に満タン近くまで積めます。組織ではいちばん急な傾斜の途中にあり、PO₂が少し下がるだけで大量の酸素を手放せます。97−75＝22で、約22ポイントです。この数字はあくまで教科書的な代表値で、問題文に別の数値があれば必ず問題文を優先します。覚えるのは形と関係性で、計算に使う数字は問題文から読み取ります。"
-    },
-    {
-      q: "Q3. ヘモグロビンの酸素解離曲線がS字型になる理由として、最も適切な説明はどれか？",
-      choices: [
-        "ヘモグロビンは酸素以外の物質とも結合するため、曲線が曲がる",
-        "血液のpHが常に変動しているため、曲線が曲がる",
-        "ヘモグロビンの鎖が1本だけなので、酸素を少しずつしか結合できないため",
-        "ヘモグロビンは4つのサブユニットからなり、1つに酸素が結合すると立体構造の変化が他のサブユニットに伝わって残りの親和性が高まる(協同性)ため、PO₂の上昇に対して飽和度が急激に上昇する"
-      ],
-      correct: 3,
-      explain: "答案の骨格は3文です。『4つのサブユニットからなる→1つに酸素が結合すると立体構造が変化し、残りの親和性が高まる(協同性)→PO₂の上昇に対して飽和度が急激に上昇するS字型』。協同性はあくまで結論で、立体構造の変化が理由です。『協同性による』の一言だけだと部分点にしかなりません。なお、同じ酸素どうしが結合しやすさを高め合う現象はホモトロピック・アロステリック効果と呼び、CO₂やH⁺のような別の物質が作用する場合はヘテロトロピックです。"
-    },
-    {
-      q: "Q4. 肺胞で飽和度95％、組織で60％のとき、『全Hbのうち組織で解離した割合』と『肺胞のHbO₂のうち組織で解離した割合』の組み合わせとして、正しいものはどれか？",
-      choices: [
-        "前者＝35％(引き算だけ)、後者＝(95−60)÷95×100≒36.8％。分母が小さい分、後者は必ず前者より大きくなる",
-        "前者＝36.8％、後者＝35％",
-        "どちらも35％で、分母の違いは関係ない",
-        "前者＝35％、後者＝(95−60)÷60×100≒58.3％"
-      ],
-      correct: 0,
-      explain: "飽和度はもともと『全Hbのうち酸素と結合している割合』なので、全Hbに対する解離割合は95−60＝35％の引き算だけで出ます。一方、肺胞でもともと酸素を持っていたHbだけを母集団にすると、35÷95×100≒36.8％になります。分子(35)は同じでも分母が100から95に小さくなるので、割合は必ず大きくなります。この性質は検算に使え、後者が前者より小さくなったら分母と分子を逆に割っています。問題文の『〜のうち』に丸をつける癖が有効です。"
-    },
-    {
-      q: "Q5. Hb濃度15g/dL、Hb1gあたり最大1.34mLのO₂が結合するとき、肺胞(飽和度95％)から組織(飽和度60％)で血液100mLが渡す酸素量として、正しい記述はどれか？",
-      choices: [
-        "20.1×0.368≒7.4mL。(b)で求めた36.8％を使う",
-        "15×1.34×0.35≒7.0mL。ルート1(20.1×0.35)とルート2(19.1−12.1)が一致し、(c)の計算には(a)の35％を使う",
-        "15×0.35＝5.25mL。1.34は使わない",
-        "15×1.34＝20.1mLが、そのまま組織に渡される"
-      ],
-      correct: 1,
-      explain: "満タン時の酸素量は15×1.34＝20.1mL/100mLです。組織に渡した量は全Hbの35％分なので、20.1×0.35≒7.0mL。肺胞での保持量(0.95×20.1≒19.1mL)と組織での保持量(0.60×20.1≒12.1mL)の差の19.1−12.1≒7.0mLとも一致するので、検算になります。(c)の計算に使えるのは(a)の35％で、(b)の36.8％は『肺胞のHbO₂に対する割合』であって、血液100mLの全Hbから渡された量を求める分母とは違うため使えません。式は『Hb濃度×1.34×飽和度(小数)』の順に、単位とセットで書きます。"
-    },
-    {
-      q: "Q6. 『SpO₂(パルスオキシメータ)が95％で正常』でも、重度の貧血(Hb濃度10g/dL)では組織が酸素不足になりうる理由として、正しいものはどれか？",
-      choices: [
-        "SpO₂は酸素の量(mL)を直接測っているが、貧血では測定が不正確になるため",
-        "貧血では酸素分圧PO₂が極端に低下し、飽和度の値が信頼できなくなるため",
-        "SpO₂は飽和度(割合)であって、運べる酸素の量は『Hb濃度×1.34×飽和度』で決まるため、Hbが少なければ飽和度が正常でも総量が減る(0.95×10×1.34≒12.7mLで健康な人の約3分の2)",
-        "貧血ではヘモグロビンの親和性が極端に高まり、酸素を離さなくなるため"
-      ],
-      correct: 2,
-      explain: "SpO₂は『割合』、酸素含有量は『実際の量』で別のものです。同じ飽和度95％でも、Hb濃度が15g/dLなら約19.1mL、10g/dLなら0.95×10×1.34≒12.7mLと、約3分の2に減ります。だから臨床では『SpO₂が正常だから安心』とは言い切れません。組織に届く酸素量は飽和度単独ではなく、Hb濃度×飽和度の掛け算で決まります。"
-    },
-    {
-      q: "Q7. 曲線を右にずらす条件と、『PO₂そのものが変化したとき』についての記述として、正しいものはどれか？",
-      choices: [
-        "PO₂↓・PCO₂↑・pH↓・温度↑の4つすべてが、曲線を右にずらす",
-        "PCO₂↑・pH↓(H⁺↑)・温度↑の3つがHbの親和性を下げて曲線を右にずらす。PO₂そのものの変化では曲線は動かず、同じ曲線上を点が移動するだけである",
-        "PCO₂↓・pH↑・温度↓の3つが、曲線を右にずらす",
-        "PO₂が低下すると、曲線全体が左に平行移動する"
-      ],
-      correct: 1,
-      explain: "前回の4条件(PO₂↓・PCO₂↑・H⁺↑・温度↑)からPO₂を除いた3つ、PCO₂↑・pH↓(H⁺↑)・温度↑が、Hbの酸素親和性を下げて曲線を右にずらします。PO₂が変わっただけなら、曲線は動かず、点が同じ曲線上を右や左に移動するだけです。『曲線上を点が動くのか』『曲線そのものが動くのか』の区別が、左シフト・右シフトを理解する鍵です。3つは活動する組織の環境そのもの(激しい運動や代謝という1つの出来事の3つの側面)です。"
-    },
-    {
-      q: "Q8. 演習2(d)『血液のpHが上昇したとき、曲線は上昇前と比べてどちらにずれるか』の答えと理由として、正しいものはどれか？",
-      choices: [
-        "右にずれる。pHが変化すると、必ず右にずれるから",
-        "右にずれる。pH上昇はH⁺の増加を意味し、親和性が下がるから",
-        "ずれない。pHは曲線に影響しないから",
-        "左にずれる。pHの上昇はH⁺の減少で、H⁺増加(pH↓)が親和性を下げて右へずらすのと逆に、親和性が上がり、同じPO₂でも飽和度が高くなるから"
-      ],
-      correct: 3,
-      explain: "意図的な逆向きのひっかけです。覚えるべきは『pH↓→右』という矢印ではなく、『H⁺が多いとHbの酸素親和性が下がる』という因果関係です。pHの上昇＝H⁺の減少＝酸素親和性の上昇＝左シフト、という4段階で導けます。条件が逆向きに変われば、ずれも逆になります。満点答案は『①向き＋②条件の変化＋③親和性の変化＋④その意味(同じPO₂でも飽和度が高くなる)』の4点セットで書きます。"
-    },
-    {
-      q: "Q9. ミオグロビン(Mb)とヘモグロビン(Hb)の比較として、正しいものはどれか？",
-      choices: [
-        "Mbはポリペプチド鎖1本にヘム1つで協同性がなく、曲線は双曲線でP50は約3mmHgと小さく(親和性が高く)、筋肉でO₂を貯蔵する。Hbは4つのサブユニットで協同性を持ちS字曲線で、P50は約26mmHg",
-        "Mbは4つのサブユニットを持つS字曲線で、Hbは1本鎖の双曲線である",
-        "MbのP50はHbより大きく、Mbの方が酸素を離しやすい",
-        "MbもHbも、鎖の本数は同じで、曲線の形に違いはない"
-      ],
-      correct: 0,
-      explain: "答案は『鎖の本数(構造)→曲線の形→酸素親和性の高さ(機能)』の因果の鎖で書きます。ミオグロビンは鎖1本・ヘム1つで、隣と連携する協同性がなく双曲線になり、P50が約3mmHgと小さい(ごく低いPO₂でも半分まで結合できる＝親和性が高い)ので、筋肉の中で『倉庫』としてO₂を貯蔵し、離しません。ヘモグロビンはP50約26mmHgで、肺で積み、組織で降ろす『トラック』です。『ミオグロビンは双曲線になる』とだけ書くと、理由が抜けて半分の点数です。"
-    },
-    {
-      q: "Q10. 胎児ヘモグロビン(HbF)が母体のHbAより酸素親和性が高い理由と、その意義として、正しいものはどれか？",
-      choices: [
-        "HbFはα₂β₂で、2,3-BPGと強く結合するため、親和性が高く、胎児が酸素を放出しやすくなる",
-        "HbFはミオグロビンと同じ1本鎖で、協同性がないため",
-        "HbFはα₂γ₂で、γ鎖は2,3-BPGと結合しにくく右シフトのブレーキがかからないため親和性が高い。低いPO₂(約30mmHg)の胎盤で、母体のHbAが手放したO₂を胎児のHbFが効率よくつかみ、母体から胎児へ酸素が一方向に移行できる",
-        "HbFは母体のHbAより2,3-BPGが多く含まれているため"
-      ],
-      correct: 2,
-      explain: "HbFはα₂γ₂で、β鎖の代わりにγ鎖を使います。γ鎖は赤血球内にある2,3-BPG(酸素親和性を下げる物質)と結合しにくいので、右シフトのブレーキがかからず曲線が左寄りになります(P50は約19mmHg、HbAは約26mmHg)。胎盤は母体にとって血管の末端でPO₂が約30mmHgと低く、そこで母体のHbAが手放した酸素を、より親和性の高いHbFがつかむため、酸素が母体→胎児へ流れます。『理由(構造と2,3-BPG)→意義(酸素の移行)』の2段構えで書きます。出生後数か月〜半年でHbAに切り替わります。"
-    },
-    {
-      q: "Q11. 演習3：胎盤のPO₂約30mmHgで、HbAの飽和度が約60％、HbFが約77％のとき、『HbFはHbAより何ポイント高いか』『その差はHbAの飽和度の何％にあたるか』の答えと、同じPO₂で比べる理由として、正しいものはどれか？",
-      choices: [
-        "17％高い。その差はHbAの17％。比べる理由は特にない",
-        "17ポイント高く、その差はHbAの約28.3％(17÷60×100)。同じPO₂で比べるのは、原因をHbの種類の違い1つに絞り込む(対照実験の基本)ため",
-        "17ポイント高く、その差はHbFの約22.1％(17÷77×100)。同じPO₂で比べるのは、母体のPO₂が高いから",
-        "17％高く、その差はHbAの約28.3％。同じPO₂で比べるのは、胎児のPO₂が最も高いから"
-      ],
-      correct: 1,
-      explain: "HbF 77％−HbA 60％＝17で、％どうしの引き算の差なので単位は『ポイント』です(『17％』と書くと別の意味になる)。次にそれをHbAを100とした『比』に直して17÷60×100≒28.3％。分母をHbFの77にすると『HbFに対する割合』になってしまいます。60の3割が18なので、17は30％弱という概算で検算できます。同じPO₂で比べるのは、条件をそろえて原因をHbの種類の違い1つだけにするためです。『ポイント』と『％』の両方を正しい単位で書くのが採点のポイントです。"
-    },
-    {
-      q: "Q12. 高地に生息するラマなどの動物と、高地に順応したヒトのHbの酸素親和性についての説明として、正しいものはどれか？",
-      choices: [
-        "どちらも遺伝的な変化で、曲線は同じ向き(左)にずれる",
-        "ヒトも動物も、赤血球内の2,3-BPGが増えて、曲線は右にずれる",
-        "高地動物は進化的適応として遺伝的に親和性の高いHbを持ち左寄りで、薄いPO₂でも酸素を結合しやすい。ヒトの高地順応は個体の生理的順応で、赤血球内の2,3-BPGが増えて右寄りとなり、組織への放出が促される(到着直後は過換気で一時的に左シフトする二相性)",
-        "ヒトは高地に行くと、ミオグロビンの量が増えて曲線が左にずれる"
-      ],
-      correct: 2,
-      explain: "答案の型は『進化的適応』と『生理的順応』の2つのキーワードで対比して分けて書くことです。高地動物は何世代もかけてHbの遺伝子そのものが変化し、生まれつき左寄りの曲線を持ちます。ヒトは設計図(遺伝子)は同じまま、数日〜数週間の間に赤血球内の2,3-BPGが増えて右寄りになり、さらに腎臓からエリスロポエチンが分泌されて赤血球が増えて、運ぶ総量を底上げします(到着直後は過換気による呼吸性アルカローシスで一時的に左シフトし、その後右へ転じる)。動物とヒトでは、高地を乗り切る戦略が違います。"
-    }
-  ];
+var QUESTIONS = [
+  {
+    tag:"グラフの読み方",
+    q:"酸素解離曲線の横軸と縦軸は、それぞれ何を表していますか？",
+    choices:[
+      "横軸：血液中の酸素量（mL）／縦軸：酸素分圧 PO₂（mmHg）",
+      "横軸：酸素分圧 PO₂（mmHg）／縦軸：Hb酸素飽和度（％）",
+      "横軸：酸素分圧 PO₂（mmHg）／縦軸：血液中の酸素量（mL）",
+      "横軸：時間／縦軸：Hb酸素飽和度（％）"
+    ],
+    answer:1,
+    explain:"横軸は酸素分圧 PO₂（mmHg）、縦軸はHb酸素飽和度（％）です。縦軸は酸素の「量」ではなく、全Hbのうち酸素と結合しているものの「割合」である点に注意しましょう。"
+  },
+  {
+    tag:"肺と組織の読み取り",
+    q:"肺胞と組織における PO₂ とHb酸素飽和度の目安として、正しい組み合わせはどれですか？",
+    choices:[
+      "肺胞：PO₂約40・約75％／組織：PO₂約100・約97％",
+      "肺胞：PO₂約100・約75％／組織：PO₂約40・約97％",
+      "肺胞：PO₂約100・約97％／組織：PO₂約40・約75％",
+      "肺胞：PO₂約100・約97％／組織：PO₂約40・約25％"
+    ],
+    answer:2,
+    explain:"肺胞は PO₂約100mmHg・約97％、組織は PO₂約40mmHg・約75％が目安で、差は約22ポイントです。ただし問題文に数値が与えられている場合は、その数値を優先して計算してください。"
+  },
+  {
+    tag:"協同性",
+    q:"Hbの酸素解離曲線がS字になる理由として、正しいものはどれですか？",
+    choices:[
+      "Hbは4つのサブユニットからなり、1つに酸素が結合すると立体構造が変化して、残りのサブユニットが酸素と結合しやすくなるため",
+      "Hbはポリペプチド1本からなり、酸素濃度に比例して結合量が増えるため",
+      "酸素分圧が高いほど血液の温度が上がり、結合が進むため",
+      "Hbが酸素と結合すると血液のpHが上がり、結合が止まるため"
+    ],
+    answer:0,
+    explain:"Hbは4つのサブユニット（ヘム4つ）を持ち、1つに酸素が結合すると立体構造が変化して残りが結合しやすくなります。この協同性がS字の正体で、酸素自身が結合を促すホモトロピック・アロステリック効果です。"
+  },
+  {
+    tag:"計算の分母",
+    q:"肺胞での飽和度が95％、組織での飽和度が60％のとき、酸素を解離したHbの割合はどれですか？",
+    choices:[
+      "全Hbに対して約36.8％／肺胞で酸素と結合していたHbO₂に対して35％",
+      "全Hbに対して35％／肺胞で酸素と結合していたHbO₂に対して約36.8％",
+      "全Hbに対して60％／肺胞で酸素と結合していたHbO₂に対して約63.2％",
+      "全Hbに対して40％／肺胞で酸素と結合していたHbO₂に対して約42.1％"
+    ],
+    answer:1,
+    explain:"差は 95−60＝35 なので、全Hbに対しては35％です。一方、肺胞で酸素と結合していたHbO₂を分母にすると 35÷95×100≒36.8％ になります。問題文がどちらの分母を聞いているかを見分けるのが、この計算最大の罠です。"
+  },
+  {
+    tag:"酸素量への換算",
+    q:"Hb濃度15g/100mL、Hb1gあたり結合できる酸素は1.34mLとします。肺胞での飽和度95％、組織での飽和度60％のとき、血液100mLが組織に渡した酸素量はおよそどれですか？",
+    choices:[
+      "約3.5mL",
+      "約14.1mL",
+      "約20.1mL",
+      "約7.0mL"
+    ],
+    answer:3,
+    explain:"まず満タン時の容量は 15×1.34＝20.1mL/100mL。組織で手放した割合は全Hbに対して35％（＝0.35）なので、20.1×0.35≒7.0mL です。「％の差」を「量」に換算するときは、満タンの容量に割合を掛けます。"
+  },
+  {
+    tag:"右シフトの条件",
+    q:"酸素解離曲線が右にシフト（右＝手放し上手）する条件の組み合わせとして、正しいものはどれですか？",
+    choices:[
+      "PCO₂低下・pH上昇・温度低下",
+      "PCO₂上昇・pH上昇・温度上昇",
+      "PCO₂上昇・pH低下・温度上昇",
+      "PCO₂低下・pH低下・温度上昇"
+    ],
+    answer:2,
+    explain:"PCO₂↑・pH↓・温度↑で右シフトします。どれも活発に活動する組織の環境で、Hbの酸素親和性が下がって酸素を手放しやすくなります。必要な場所でこそ渡す、合理的な仕組みです。"
+  },
+  {
+    tag:"曲線と点の移動",
+    q:"PO₂そのものが変化したとき、酸素解離曲線はどうなりますか？",
+    choices:[
+      "PO₂が上がると曲線全体が右にシフトする",
+      "曲線自体は動かず、曲線の上を点が移動する",
+      "PO₂が下がると曲線全体が左にシフトする",
+      "PO₂の変化に応じて曲線の形がS字から双曲線に変わる"
+    ],
+    answer:1,
+    explain:"PO₂の変化では曲線自体は動きません。曲線の上を点が移動するだけです。曲線そのものが左右に動くのは、PCO₂・pH・温度など、PO₂以外の条件が変わったときです。"
+  },
+  {
+    tag:"左シフト",
+    q:"血液のpHが上昇したとき、酸素解離曲線はどうなりますか？",
+    choices:[
+      "右シフトし、Hbの酸素親和性が下がる",
+      "曲線は動かず、点だけが移動する",
+      "右シフトし、Hbの酸素親和性が上がる",
+      "左シフトし、H⁺が減ってHbの酸素親和性が上がる"
+    ],
+    answer:3,
+    explain:"pH上昇はpH低下（右シフト）の逆で、左シフトします。H⁺が減るとHbの酸素親和性が上がり、左＝受け取り上手になります。合言葉どおり、左は受け取り上手です。"
+  },
+  {
+    tag:"ミオグロビン",
+    q:"ミオグロビン（Mb）の特徴として、正しいものはどれですか？",
+    choices:[
+      "ポリペプチド1本＋ヘム1つからなり、協同性がなく双曲線を示し、筋肉中で酸素を貯蔵する",
+      "サブユニット4つからなり、協同性によってS字曲線を示し、血液中で酸素を運搬する",
+      "ポリペプチド1本＋ヘム1つからなり、協同性によってS字曲線を示す",
+      "サブユニット2つからなり、双曲線を示し、肺胞で酸素を受け取る"
+    ],
+    answer:0,
+    explain:"Mbはポリペプチド1本＋ヘム1つで、協同性がないため双曲線になります。筋肉中で酸素を貯蔵する役割です。イメージは「Hbは運ぶトラック、Mbはためる倉庫」です。"
+  },
+  {
+    tag:"P50",
+    q:"P50についての説明として、正しいものはどれですか？",
+    choices:[
+      "飽和度が50％になるときの温度で、大きいほど酸素親和性が高い",
+      "飽和度が50％になるときのPO₂で、大きいほど酸素親和性が高い（Mb約26、Hb約3mmHg）",
+      "飽和度が50％になるときのPO₂で、小さいほど酸素親和性が高い（Mb約3、Hb約26mmHg）",
+      "PO₂が50mmHgのときの飽和度で、小さいほど酸素親和性が高い"
+    ],
+    answer:2,
+    explain:"P50は飽和度50％になるときのPO₂で、小さいほど酸素親和性が高いことを意味します。Mbは約3mmHg、Hbは約26mmHg。Mbは低いPO₂でもほぼ満タンでいられるからこそ、筋肉の倉庫として働けます。"
+  }
+];
 
-  let current = 0;
-  let score = 0;
-  const answers = [];
-  const root = document.getElementById('quiz-root');
+var quizEl = document.getElementById('quiz');
+var progressText = document.getElementById('progressText');
+var scoreText = document.getElementById('scoreText');
+var progressBar = document.getElementById('progressBar');
+var resultEl = document.getElementById('result');
+var answered = 0, correct = 0;
+var MARKS = ['A','B','C','D'];
 
-  function render(){
-    if (current >= questions.length){
-      renderResult();
-      return;
-    }
-    const q = questions[current];
-    const pct = Math.round((current/questions.length)*100);
-    root.innerHTML = `
-      <div class="qz-header">
-        <h1>高校生物#43 確認テスト「酸素解離曲線」</h1>
-        <p>全${questions.length}問 ／ 理解できたか自分でチェックしてみましょう</p>
-      </div>
-      <div class="qz-progress-wrap"><div class="qz-progress-bar" style="width:${pct}%"></div></div>
-      <div class="qz-body">
-        <div class="qz-qcount">問題 ${current+1} / ${questions.length}</div>
-        <div class="qz-question">${q.q}</div>
-        <div class="qz-choices">
-          ${q.choices.map((c,i)=>`<button class="qz-choice" data-i="${i}">${c}</button>`).join('')}
-        </div>
-        <div class="qz-explain" id="qz-explain"></div>
-        <button class="qz-nextbtn" id="qz-next">${current === questions.length-1 ? '結果を見る' : '次の問題へ'}</button>
-      </div>
-    `;
-    const buttons = root.querySelectorAll('.qz-choice');
-    buttons.forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        const i = parseInt(btn.getAttribute('data-i'));
-        buttons.forEach(b=>b.disabled = true);
-        const isCorrect = i === q.correct;
-        if (isCorrect){ score++; btn.classList.add('correct'); }
-        else {
-          btn.classList.add('wrong');
-          buttons[q.correct].classList.add('correct');
-        }
-        answers.push({q: q.q, chosen: q.choices[i], correctAns: q.choices[q.correct], isCorrect});
-        const ex = document.getElementById('qz-explain');
-        ex.textContent = q.explain;
-        ex.classList.add('show');
-        document.getElementById('qz-next').classList.add('show');
+function render(){
+  quizEl.innerHTML = '';
+  answered = 0; correct = 0;
+  resultEl.classList.remove('show');
+  updateStatus();
+  QUESTIONS.forEach(function(item, qi){
+    var sec = document.createElement('section');
+    sec.className = 'card q';
+    sec.id = 'q' + (qi + 1);
+
+    var head = document.createElement('div');
+    head.className = 'qhead';
+    head.innerHTML = '<span class="qnum">Q' + (qi + 1) + '</span><span class="qtag">' + item.tag + '</span>';
+    sec.appendChild(head);
+
+    var qt = document.createElement('p');
+    qt.className = 'qtext';
+    qt.textContent = item.q;
+    sec.appendChild(qt);
+
+    var box = document.createElement('div');
+    box.className = 'choices';
+    var buttons = [];
+
+    item.choices.forEach(function(text, ci){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice';
+      btn.innerHTML = '<span class="mark">' + MARKS[ci] + '</span><span></span>';
+      btn.lastChild.textContent = text;
+      btn.addEventListener('click', function(){
+        buttons.forEach(function(b){ b.disabled = true; });
+        var isCorrect = ci === item.answer;
+        buttons[item.answer].classList.add('correct');
+        if (!isCorrect) btn.classList.add('wrong');
+        answered++;
+        if (isCorrect) correct++;
+        fb.className = 'feedback show ' + (isCorrect ? 'ok' : 'ng');
+        fb.innerHTML = '<p class="verdict">' + (isCorrect ? '○ 正解！' : '× 不正解（正解は ' + MARKS[item.answer] + '）') + '</p><p></p>';
+        fb.lastChild.textContent = item.explain;
+        updateStatus();
+        if (answered === QUESTIONS.length) showResult();
       });
+      buttons.push(btn);
+      box.appendChild(btn);
     });
-    document.getElementById('qz-next').addEventListener('click', ()=>{
-      current++;
-      render();
-    });
-  }
+    sec.appendChild(box);
 
-  function renderResult(){
-    const total = questions.length;
-    const rate = Math.round((score/total)*100);
-    let msg = "";
-    if (rate === 100) msg = "全問正解！酸素解離曲線の読み方・計算・左右のシフトが完璧に理解できています。次回「CO₂の運搬」で伏線が回収されます。";
-    else if (rate >= 75) msg = "よく理解できています。間違えた問題だけ台本を見返して仕上げましょう。";
-    else if (rate >= 50) msg = "基礎は掴めています。特に計算の分母の違いと、条件が逆向きに変わったときのシフトの向きは要復習です。";
-    else msg = "まだ不安でも心配無用！動画をもう一度見返して、まずは『軸の意味』と『左＝受け取り上手／右＝手放し上手』から復習しましょう。";
+    var fb = document.createElement('div');
+    fb.className = 'feedback';
+    fb.setAttribute('aria-live', 'polite');
+    sec.appendChild(fb);
 
-    root.innerHTML = `
-      <div class="qz-header">
-        <h1>高校生物#43 確認テスト「酸素解離曲線」</h1>
-        <p>結果発表</p>
-      </div>
-      <div class="qz-body">
-        <div class="qz-result">
-          <div class="score">${score} <span>/ ${total}問正解（${rate}%）</span></div>
-          <div class="msg">${msg}</div>
-          <button class="qz-retry" id="qz-retry">もう一度挑戦する</button>
-        </div>
-        <div style="margin-top:22px;">
-          <div style="font-weight:700; font-size:13px; color:var(--navy); margin-bottom:8px;">▼ 復習リスト</div>
-          ${answers.map(a=>`
-            <div class="qz-review-item ${a.isCorrect ? 'ok' : 'ng'}">
-              <b>${a.isCorrect ? '○' : '×'}</b> ${a.q}<br>
-              ${a.isCorrect ? '' : `あなたの回答：${a.chosen}<br>正解：${a.correctAns}<br>`}
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-    document.getElementById('qz-retry').addEventListener('click', ()=>{
-      current = 0; score = 0; answers.length = 0;
-      render();
-    });
-  }
+    quizEl.appendChild(sec);
+  });
+}
 
+function updateStatus(){
+  progressText.textContent = '回答 ' + answered + ' / ' + QUESTIONS.length + '問';
+  scoreText.textContent = '正解 ' + correct + '問';
+  progressBar.style.width = (answered / QUESTIONS.length * 100) + '%';
+}
+
+function showResult(){
+  var pass = correct >= 8;
+  document.getElementById('resultScore').textContent = correct + ' / ' + QUESTIONS.length;
+  var judge = document.getElementById('resultJudge');
+  judge.textContent = pass ? '合格！' : 'あと少し！';
+  judge.className = 'judge ' + (pass ? 'pass' : 'fail');
+  document.getElementById('resultMsg').textContent = pass
+    ? '酸素解離曲線の核はつかめています。合言葉「左＝受け取り上手／右＝手放し上手」を、計算の分母とセットで思い出せるようにしておきましょう。'
+    : '合格ラインは8問です。間違えた問題の解説を読み直して、もう一度挑戦してみましょう。特に計算の分母と左右シフトの条件が狙われやすいポイントです。';
+  resultEl.classList.add('show');
+  resultEl.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+document.getElementById('retryBtn').addEventListener('click', function(){
   render();
-})();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+render();
 </script>
+</body>
+</html>
